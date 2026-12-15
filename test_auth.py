@@ -37,7 +37,9 @@ class TestAuthToGithub(unittest.TestCase):
 
         mock_auth.AppAuth.assert_called_once_with(12345, "hello")
         mock_app_auth.get_installation_auth.assert_called_once_with(678910)
-        mock_github_cls.assert_called_once_with(auth=mock_installation_auth)
+        mock_github_cls.assert_called_once_with(
+            auth=mock_installation_auth, per_page=100
+        )
         self.assertEqual(result, mock_github_instance)
 
     def test_auth_to_github_with_token(self):
@@ -47,6 +49,7 @@ class TestAuthToGithub(unittest.TestCase):
         result = auth_to_github("token", None, None, b"", "", False)
 
         self.assertIsInstance(result, Github)
+        self.assertEqual(result.per_page, 100)
 
     def test_auth_to_github_without_authentication_information(self):
         """
@@ -65,6 +68,7 @@ class TestAuthToGithub(unittest.TestCase):
         )
 
         self.assertIsInstance(result, Github)
+        self.assertEqual(result.per_page, 100)
 
     @patch("auth.Auth")
     @patch("auth.Github")
@@ -88,6 +92,7 @@ class TestAuthToGithub(unittest.TestCase):
         mock_github_cls.assert_called_once_with(
             base_url="https://github.example.com/api/v3",
             auth=mock_installation_auth,
+            per_page=100,
         )
         self.assertEqual(result, mock_github_instance)
 
