@@ -15,8 +15,8 @@ Functions:
     main(): Run the issue-metrics script.
 """
 
+import os
 import shutil
-from pathlib import Path
 
 from github.Issue import Issue
 
@@ -220,7 +220,7 @@ def evaluate_markdown_file_size(output_file: str) -> None:
     Evaluate the size of the markdown file and split it, if it is too large.
     """
     output_file_name = output_file if output_file else "issue_metrics.md"
-    file_name_without_extension = Path(output_file_name).stem
+    file_name_without_extension = os.path.splitext(output_file_name)[0]
     max_char_count = 65535
     if markdown_too_large_for_issue_body(output_file_name, max_char_count):
         split_markdown_file(output_file_name, max_char_count)

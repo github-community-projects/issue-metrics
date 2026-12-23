@@ -1,5 +1,7 @@
 """Helper functions for working with markdown files."""
 
+import os
+
 
 def markdown_too_large_for_issue_body(file_path: str, max_char_count: int) -> bool:
     """
@@ -27,6 +29,7 @@ def split_markdown_file(file_path: str, max_char_count: int) -> None:
     max_char_count: int - the maximum number of characters allowed before splitting markdown file
 
     """
+    base_name = os.path.splitext(file_path)[0]
     with open(file_path, "r", encoding="utf-8") as file:
         file_contents = file.read()
         contents_list = [
@@ -34,5 +37,5 @@ def split_markdown_file(file_path: str, max_char_count: int) -> None:
             for i in range(0, len(file_contents), max_char_count)
         ]
         for i, content in enumerate(contents_list):
-            with open(f"{file_path[:-3]}_{i}.md", "w", encoding="utf-8") as new_file:
+            with open(f"{base_name}_{i}.md", "w", encoding="utf-8") as new_file:
                 new_file.write(content)

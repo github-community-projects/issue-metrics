@@ -14,6 +14,7 @@ Classes:
 import os
 import runpy
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timedelta
 from unittest.mock import MagicMock, call, patch
@@ -634,6 +635,35 @@ split into multiple files. ie. test_issue_metrics.md, test_issue_metrics_1.md, e
 The full file is saved as test_issue_metrics_full.md\n\
 See https://github.com/github-community-projects/issue-metrics/blob/main/docs/dealing-with-large-issue-metrics.md"
         )
+
+    def test_split_files_stay_next_to_output_file(self):
+        """
+        Test that a large report is split in the directory of the output file.
+        """
+        report = "a" * 65535 + "b" * 10
+
+        for name in ("report.md", "report.markdown", "report"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
+                output_file = os.path.join(directory, name)
+                with open(output_file, "w", encoding="utf-8") as file:
+                    file.write(report)
+
+                evaluate_markdown_file_size(output_file)
+
+                contents = {}
+                for entry in os.listdir(directory):
+                    with open(
+                        os.path.join(directory, entry), "r", encoding="utf-8"
+                    ) as file:
+                        contents[entry] = file.read()
+                self.assertEqual(
+                    contents,
+                    {
+                        name: "a" * 65535,
+                        "report_1.md": "b" * 10,
+                        "report_full.md": report,
+                    },
+                )
 
 
 def _make_pr_search_result(
