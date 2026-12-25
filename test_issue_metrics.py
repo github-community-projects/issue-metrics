@@ -14,8 +14,10 @@ Classes:
 import os
 import runpy
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timedelta
+from pathlib import Path
 from unittest.mock import MagicMock, call, patch
 
 from issue_metrics import (
@@ -632,6 +634,78 @@ class TestEvaluateMarkdownFileSize(unittest.TestCase):
             "Issue metrics markdown file is too large for GitHub issue body and has been \
 split into multiple files. ie. test_issue_metrics.md, test_issue_metrics_1.md, etc. \
 The full file is saved as test_issue_metrics_full.md\n\
+See https://github.com/github-community-projects/issue-metrics/blob/main/docs/dealing-with-large-issue-metrics.md"
+        )
+
+    def test_split_markdown_file_preserves_subdirectory_path(self):
+        """
+        Test that splitting a large report keeps all generated files in the
+        OUTPUT_FILE directory rather than moving them to the working directory.
+        """
+        max_char_count = 65535
+        content = "a" * (max_char_count + 100)
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            cwd = os.getcwd()
+            os.chdir(tmp_dir)
+            try:
+                output_dir = Path("reports") / "nested"
+                output_dir.mkdir(parents=True)
+                output_file = str(output_dir / "issue_metrics.md")
+                with open(output_file, "w", encoding="utf-8") as file:
+                    file.write(content)
+
+                evaluate_markdown_file_size(output_file)
+
+                expected_full = output_dir / "issue_metrics_full.md"
+                expected_part1 = output_dir / "issue_metrics_1.md"
+
+                self.assertTrue(Path(output_file).exists())
+                self.assertTrue(expected_full.exists())
+                self.assertTrue(expected_part1.exists())
+                self.assertFalse(Path("issue_metrics_full.md").exists())
+                self.assertFalse(Path("issue_metrics_0.md").exists())
+
+                self.assertEqual(
+                    Path(output_file).read_text(encoding="utf-8"),
+                    content[:max_char_count],
+                )
+                self.assertEqual(
+                    expected_part1.read_text(encoding="utf-8"),
+                    content[max_char_count:],
+                )
+                self.assertEqual(
+                    expected_full.read_text(encoding="utf-8"),
+                    content,
+                )
+            finally:
+                os.chdir(cwd)
+
+    @patch("issue_metrics.print")
+    @patch("shutil.move")
+    @patch("issue_metrics.split_markdown_file")
+    @patch("issue_metrics.markdown_too_large_for_issue_body")
+    def test_split_markdown_file_with_directory_calls_move_with_dir(
+        self, mock_evaluate, mock_split, mock_move, mock_print
+    ):
+        """
+        Test that shutil.move and the printed message preserve the directory
+        and posix separator from output_file.
+        """
+        mock_evaluate.return_value = True
+        evaluate_markdown_file_size("reports/issue_metrics.md")
+
+        mock_split.assert_called_with("reports/issue_metrics.md", 65535)
+        mock_move.assert_has_calls(
+            [
+                call("reports/issue_metrics.md", "reports/issue_metrics_full.md"),
+                call("reports/issue_metrics_0.md", "reports/issue_metrics.md"),
+            ]
+        )
+        mock_print.assert_called_with(
+            "Issue metrics markdown file is too large for GitHub issue body and has been \
+split into multiple files. ie. reports/issue_metrics.md, reports/issue_metrics_1.md, etc. \
+The full file is saved as reports/issue_metrics_full.md\n\
 See https://github.com/github-community-projects/issue-metrics/blob/main/docs/dealing-with-large-issue-metrics.md"
         )
 
