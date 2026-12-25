@@ -118,9 +118,7 @@ def get_stats_time_in_draft(
     if num_issues_with_time_in_draft > 0:
         average_time_in_draft = numpy.round(numpy.average(draft_times))
         med_time_in_draft = numpy.round(numpy.median(draft_times))
-        ninety_percentile_time_in_draft = numpy.round(
-            numpy.percentile(draft_times, 90, axis=0)
-        )
+        ninety_percentile_time_in_draft = numpy.round(numpy.percentile(draft_times, 90))
     else:
         return None
 
