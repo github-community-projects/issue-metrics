@@ -76,7 +76,7 @@ def get_stats_time_to_first_review(
     average_seconds_to_first_review = numpy.round(numpy.average(review_times))
     med_seconds_to_first_review = numpy.round(numpy.median(review_times))
     ninety_percentile_seconds_to_first_review = numpy.round(
-        numpy.percentile(review_times, 90, axis=0)
+        numpy.percentile(review_times, 90)
     )
 
     stats = {

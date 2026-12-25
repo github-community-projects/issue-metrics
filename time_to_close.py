@@ -87,9 +87,7 @@ def get_stats_time_to_close(
     if num_issues_with_time_to_close > 0 and total_time_to_close is not None:
         average_time_to_close = numpy.round(numpy.average(close_times))
         med_time_to_close = numpy.round(numpy.median(close_times))
-        ninety_percentile_time_to_close = numpy.round(
-            numpy.percentile(close_times, 90, axis=0)
-        )
+        ninety_percentile_time_to_close = numpy.round(numpy.percentile(close_times, 90))
     else:
         return None
 

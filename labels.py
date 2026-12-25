@@ -121,7 +121,7 @@ def get_stats_time_in_labels(
             seconds=numpy.round(numpy.median(time_list))
         )
         ninety_percentile_in_labels[label] = timedelta(
-            seconds=numpy.round(numpy.percentile(time_list, 90, axis=0))
+            seconds=numpy.round(numpy.percentile(time_list, 90))
         )
 
     for label in labels:
