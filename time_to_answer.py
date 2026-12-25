@@ -46,7 +46,7 @@ def get_stats_time_to_answer(
         average_time_to_answer = numpy.round(numpy.average(answer_times))
         med_time_to_answer = numpy.round(numpy.median(answer_times))
         ninety_percentile_time_to_answer = numpy.round(
-            numpy.percentile(answer_times, 90, axis=0)
+            numpy.percentile(answer_times, 90)
         )
     else:
         return None
