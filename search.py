@@ -32,7 +32,9 @@ def search_issues(
     print("Searching for issues...")
     try:
         issues = []
-        search_results = github_connection.search_issues(search_query, per_page=100)
+        # PyGithub appends extra keyword arguments to the query as search qualifiers,
+        # so pass only the query here. The page size is set in auth_to_github().
+        search_results = github_connection.search_issues(search_query)
         for issue in search_results:
             print(issue.title)
             issues.append(issue)

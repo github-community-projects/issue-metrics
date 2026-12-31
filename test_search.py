@@ -1,10 +1,11 @@
 """Unit tests for the search module."""
 
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from github import GithubException, RateLimitExceededException
 
+from auth import auth_to_github
 from search import get_owners_and_repositories, print_error_messages, search_issues
 
 
@@ -196,3 +197,25 @@ class TestSearchCoverageGaps(unittest.TestCase):
         """print_error_messages handles exceptions without error details."""
         error = GithubException(500, {"message": "server error"}, None)
         print_error_messages(error)
+
+    def test_search_issues_passes_only_the_query(self):
+        """Test that no extra arguments are passed to PyGithub's search_issues."""
+        mock_connection = MagicMock()
+        mock_connection.search_issues.return_value = []
+
+        search_issues("is:open", mock_connection, [])
+
+        mock_connection.search_issues.assert_called_once_with("is:open")
+
+    @patch("github.Requester.Requester.requestJsonAndCheck")
+    def test_search_issues_sends_unmodified_query(self, mock_request):
+        """Test that the query and page size sent to the API are correct."""
+        mock_request.return_value = ({}, {"total_count": 0, "items": []})
+        query = "repo:owner1/repo1 is:open"
+        connection = auth_to_github("token", None, None, b"", "", False)
+
+        search_issues(query, connection, [])
+
+        parameters = mock_request.call_args.kwargs["parameters"]
+        self.assertEqual(parameters["q"], query)
+        self.assertEqual(parameters["per_page"], 100)

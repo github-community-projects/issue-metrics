@@ -2,6 +2,9 @@
 
 from github import Auth, Github, GithubException, GithubIntegration
 
+# Largest page size the GitHub API allows; keeps the number of API requests low
+PER_PAGE = 100
+
 
 def auth_to_github(
     token: str,
@@ -31,13 +34,17 @@ def auth_to_github(
         app_auth = Auth.AppAuth(int(gh_app_id), private_key_str)
         installation_auth = app_auth.get_installation_auth(int(gh_app_installation_id))
         if ghe and gh_app_enterprise_only:
-            github_connection = Github(base_url=f"{ghe}/api/v3", auth=installation_auth)
+            github_connection = Github(
+                base_url=f"{ghe}/api/v3", auth=installation_auth, per_page=PER_PAGE
+            )
         else:
-            github_connection = Github(auth=installation_auth)
+            github_connection = Github(auth=installation_auth, per_page=PER_PAGE)
     elif ghe and token:
-        github_connection = Github(base_url=f"{ghe}/api/v3", auth=Auth.Token(token))
+        github_connection = Github(
+            base_url=f"{ghe}/api/v3", auth=Auth.Token(token), per_page=PER_PAGE
+        )
     elif token:
-        github_connection = Github(auth=Auth.Token(token))
+        github_connection = Github(auth=Auth.Token(token), per_page=PER_PAGE)
     else:
         raise ValueError("GH_TOKEN or the set of [GH_APP_ID, GH_APP_INSTALLATION_ID, \
                 GH_APP_PRIVATE_KEY] environment variables are not set")
